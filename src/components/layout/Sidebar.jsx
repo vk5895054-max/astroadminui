@@ -9,17 +9,23 @@ import {
   Smartphone,
   Star,
   Wallet,
+  PhoneCall,
+  MessageSquare,
+  Bot,
 } from 'lucide-react'
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/users', label: 'Users', icon: Users },
   { to: '/astrologers', label: 'Astrologers', icon: Star },
+  { to: '/consultations', label: 'Consultations', icon: PhoneCall },
   { to: '/payments', label: 'Payments', icon: Wallet },
   { to: '/profiles', label: 'Profiles', icon: UserCircle2 },
   { to: '/matches', label: 'Matches', icon: Heart },
+  { to: '/messages', label: 'Messages', icon: MessageSquare },
   { to: '/questionnaires', label: 'Questionnaires', icon: ClipboardList },
   { to: '/horoscopes', label: 'Horoscopes', icon: Sparkles },
+  { to: '/astro-conversations', label: 'AI Astro Q&A', icon: Bot },
   { to: '/device-tokens', label: 'Device Tokens', icon: Smartphone },
 ]
 

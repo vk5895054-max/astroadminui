@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import api from '../services/api'
 import {
   PageHeader, Badge, Pagination, Th, Td, Spinner, EmptyState, ErrorState,
-  Select, Input, StatCard,
+  Select, Input, StatCard, Button,
 } from '../components/ui'
-import { formatDateTime, formatNumber } from '../lib/utils'
-import { Wallet, Receipt, HandCoins } from 'lucide-react'
+import { formatDateTime, formatNumber, downloadCsv } from '../lib/utils'
+import { RECHARGE_ORDER_STATUS } from '../lib/constants'
+import { Wallet, Receipt, HandCoins, Download } from 'lucide-react'
 
 const Payments = () => {
   const [tab, setTab] = useState('orders')
@@ -45,6 +46,15 @@ const Payments = () => {
 
   useEffect(() => { load() }, [load])
 
+  const exportPayoutCsv = () => {
+    if (!payout?.data?.length) return
+    downloadCsv(
+      `astrologer-payouts-${from || 'all'}-to-${to || 'now'}.csv`,
+      ['Astrologer ID', 'Name', 'Email', 'Sessions', 'Payable (INR)'],
+      payout.data.map((r) => [r.astrologerId, r.name || '', r.email || '', r.sessions, r.totalEarnings])
+    )
+  }
+
   return (
     <div>
       <PageHeader title="Payments" subtitle="Razorpay recharges, wallet credits and astrologer payout report (manual settlement)" />
@@ -66,6 +76,9 @@ const Payments = () => {
         <div className="mb-4 flex flex-wrap items-end gap-3">
           <Input label="From" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           <Input label="To" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <Button variant="outline" disabled={!payout?.data?.length} onClick={exportPayoutCsv}>
+            <Download className="h-4 w-4" /> Export CSV
+          </Button>
         </div>
       )}
 
@@ -76,6 +89,7 @@ const Payments = () => {
             <option value="created">Created</option>
             <option value="paid">Paid</option>
             <option value="failed">Failed</option>
+            <option value="expired">Expired</option>
           </Select>
         </div>
       )}
@@ -94,7 +108,7 @@ const Payments = () => {
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead className="border-b border-slate-200 bg-slate-50">
-                        <tr><Th>User</Th><Th>Amount</Th><Th>Order</Th><Th>Status</Th><Th>Created</Th></tr>
+                        <tr><Th>User</Th><Th>Amount</Th><Th>Order</Th><Th>Payment ID</Th><Th>Status</Th><Th>Created</Th></tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
                         {orders.data.map((o) => (
@@ -102,7 +116,8 @@ const Payments = () => {
                             <Td><p className="font-medium text-slate-900">{o.user?.name}</p><p className="text-xs text-slate-500">{o.user?.email}</p></Td>
                             <Td>₹{o.amount}</Td>
                             <Td className="font-mono text-xs">{o.razorpayOrderId}</Td>
-                            <Td><Badge className={o.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : o.status === 'failed' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}>{o.status}</Badge></Td>
+                            <Td className="font-mono text-xs">{o.razorpayPaymentId || '—'}</Td>
+                            <Td><Badge className={RECHARGE_ORDER_STATUS[o.status] || 'bg-slate-100 text-slate-700'}>{o.status}</Badge></Td>
                             <Td>{formatDateTime(o.createdAt)}</Td>
                           </tr>
                         ))}

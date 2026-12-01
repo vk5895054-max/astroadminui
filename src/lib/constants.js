@@ -2,6 +2,28 @@ export const MATCH_STATUS = {
   pending: { label: 'Pending', className: 'bg-amber-100 text-amber-700' },
   accepted: { label: 'Accepted', className: 'bg-emerald-100 text-emerald-700' },
   rejected: { label: 'Rejected', className: 'bg-rose-100 text-rose-700' },
+  active: { label: 'Active', className: 'bg-sky-100 text-sky-700' },
+  ended: { label: 'Ended', className: 'bg-slate-100 text-slate-700' },
+}
+
+export const USER_ROLE_BADGES = {
+  admin: 'bg-violet-100 text-violet-700',
+  astrologer: 'bg-amber-100 text-amber-700',
+  user: 'bg-slate-100 text-slate-600',
+}
+
+export const CONSULTATION_PAYMENT_STATUS = {
+  free: { label: 'Free', className: 'bg-sky-100 text-sky-700' },
+  pending: { label: 'Pending', className: 'bg-amber-100 text-amber-700' },
+  deducted: { label: 'Deducted', className: 'bg-emerald-100 text-emerald-700' },
+  failed: { label: 'Failed', className: 'bg-rose-100 text-rose-700' },
+}
+
+export const RECHARGE_ORDER_STATUS = {
+  created: 'bg-amber-100 text-amber-700',
+  paid: 'bg-emerald-100 text-emerald-700',
+  failed: 'bg-rose-100 text-rose-700',
+  expired: 'bg-slate-100 text-slate-600',
 }
 
 export const MESSAGE_TYPES = {

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { PlayCircle } from 'lucide-react'
 import api from '../services/api'
 import {
-  PageHeader, Pagination, Th, Td, Spinner, EmptyState, ErrorState, Modal,
+  PageHeader, Pagination, Th, Td, Spinner, EmptyState, ErrorState, Modal, ErrorBanner,
 } from '../components/ui'
 import { formatDate } from '../lib/utils'
 
@@ -14,6 +14,8 @@ const Horoscopes = () => {
   const [page, setPage] = useState(1)
   const [viewing, setViewing] = useState(null)
   const [detail, setDetail] = useState(null)
+  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailError, setDetailError] = useState('')
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -32,11 +34,18 @@ const Horoscopes = () => {
 
   const openDetail = async (item) => {
     setViewing(item)
+    setDetail(null)
+    setDetailError('')
+    const userId = item.user?._id
+    if (!userId) return
+    setDetailLoading(true)
     try {
-      const response = await api.get(`/admin/horoscopes/user/${item.user?._id}`)
+      const response = await api.get(`/admin/horoscopes/user/${userId}`)
       setDetail(response.data)
-    } catch {
-      setDetail(null)
+    } catch (err) {
+      setDetailError(err.message)
+    } finally {
+      setDetailLoading(false)
     }
   }
 
@@ -101,8 +110,12 @@ const Horoscopes = () => {
         </div>
       )}
 
-      <Modal open={!!viewing} title={`Horoscope — ${viewing?.user?.name || ''}`} onClose={() => { setViewing(null); setDetail(null) }} wide>
-        {detail ? (
+      <Modal open={!!viewing} title={`Horoscope — ${viewing?.user?.name || ''}`} onClose={() => { setViewing(null); setDetail(null); setDetailError('') }} wide>
+        {detailLoading ? (
+          <Spinner />
+        ) : detailError ? (
+          <ErrorBanner message={detailError} />
+        ) : detail ? (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <div><p className="text-xs text-slate-500">DOB</p><p className="text-sm font-medium">{formatDate(detail.dateOfBirth)}</p></div>
@@ -131,10 +144,10 @@ const Horoscopes = () => {
                     {detail.vedicChart?.ascendant && (
                       <tr>
                         <Td>Ascendant</Td>
-                        <Td>{detail.vedicChart.ascendant.rashi}</Td>
-                        <Td>{detail.vedicChart.ascendant.degreeInSign.toFixed(2)}°</Td>
+                        <Td>{detail.vedicChart.ascendant.rashi || '—'}</Td>
+                        <Td>{Number.isFinite(detail.vedicChart.ascendant.degreeInSign) ? `${detail.vedicChart.ascendant.degreeInSign.toFixed(2)}°` : '—'}</Td>
                         <Td>1</Td>
-                        <Td>{detail.vedicChart.ascendant.navamshaSign}</Td>
+                        <Td>{detail.vedicChart.ascendant.navamshaSign || '—'}</Td>
                       </tr>
                     )}
                     {Object.entries(detail.vedicChart?.planets || {}).map(([name, planet]) => (

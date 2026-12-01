@@ -11,7 +11,11 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await api.get('/admin/me')
       if (response.success) setUser(response.data)
-    } catch {
+      else setUser(null)
+    } catch (err) {
+      if (err?.status === 401 || err?.status === 403) {
+        sessionStorage.removeItem('adminToken')
+      }
       setUser(null)
     } finally {
       setLoading(false)
@@ -20,11 +24,16 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     refreshMe()
+    const onUnauthorized = () => setUser(null)
+    window.addEventListener('admin:unauthorized', onUnauthorized)
+    return () => window.removeEventListener('admin:unauthorized', onUnauthorized)
   }, [refreshMe])
 
   const login = async (email, password) => {
     const response = await api.post('/admin/login', { email, password })
-    sessionStorage.setItem('adminToken', response.token)
+    if (response.token) {
+      sessionStorage.setItem('adminToken', response.token)
+    }
     setUser(response.user)
     return response
   }

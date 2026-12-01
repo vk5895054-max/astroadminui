@@ -23,6 +23,20 @@ export const ErrorState = ({ message = 'Something went wrong', onRetry }) => (
   </div>
 )
 
+export const ErrorBanner = ({ message, onDismiss }) => {
+  if (!message) return null
+  return (
+    <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+      <span>{message}</span>
+      {onDismiss && (
+        <button type="button" onClick={onDismiss} className="rounded p-0.5 text-rose-500 hover:bg-rose-100 hover:text-rose-700">
+          <X className="h-4 w-4" />
+        </button>
+      )}
+    </div>
+  )
+}
+
 export const Badge = ({ children, className = '' }) => (
   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>
     {children}

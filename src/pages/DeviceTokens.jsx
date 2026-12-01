@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ToggleLeft, ToggleRight } from 'lucide-react'
 import api from '../services/api'
 import {
-  PageHeader, Select, Badge, Pagination, Th, Td, Spinner, EmptyState, ErrorState,
+  PageHeader, Select, Badge, Pagination, Th, Td, Spinner, EmptyState, ErrorState, ErrorBanner,
 } from '../components/ui'
 import { formatDateTime } from '../lib/utils'
 
@@ -11,6 +11,7 @@ const DeviceTokens = () => {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [actionError, setActionError] = useState('')
   const [page, setPage] = useState(1)
   const [platform, setPlatform] = useState('')
   const [active, setActive] = useState('')
@@ -34,13 +35,20 @@ const DeviceTokens = () => {
   useEffect(() => { load() }, [load])
 
   const toggle = async (token) => {
-    await api.patch(`/admin/device-tokens/${token._id}`, { isActive: !token.isActive })
-    load()
+    setActionError('')
+    try {
+      await api.patch(`/admin/device-tokens/${token._id}`, { isActive: !token.isActive })
+      load()
+    } catch (err) {
+      setActionError(err.message)
+    }
   }
 
   return (
     <div>
       <PageHeader title="Device Tokens" subtitle="Push notification tokens registered by users" />
+
+      <ErrorBanner message={actionError} onDismiss={() => setActionError('')} />
 
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <Select label="Platform" value={platform} onChange={(event) => { setPlatform(event.target.value); setPage(1) }}>

@@ -1,21 +1,24 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ExternalLink } from 'lucide-react'
 import api from '../services/api'
 import {
   PageHeader, Input, Select, Badge, Pagination, Th, Td, Spinner, EmptyState, ErrorState,
 } from '../components/ui'
-import { formatDateTime } from '../lib/utils'
+import { formatDateTime, titleCase } from '../lib/utils'
 import { MATCH_STATUS } from '../lib/constants'
 
 const Matches = () => {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState(searchParams.get('status') || '')
+  const [minScore, setMinScore] = useState('')
+  const [maxScore, setMaxScore] = useState('')
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -24,6 +27,8 @@ const Matches = () => {
       const params = new URLSearchParams({ page, limit: 15 })
       if (search) params.set('search', search)
       if (status) params.set('status', status)
+      if (minScore !== '') params.set('minScore', minScore)
+      if (maxScore !== '') params.set('maxScore', maxScore)
       const response = await api.get(`/admin/matches?${params.toString()}`)
       setData(response)
     } catch (err) {
@@ -31,24 +36,26 @@ const Matches = () => {
     } finally {
       setLoading(false)
     }
-  }, [page, search, status])
+  }, [page, search, status, minScore, maxScore])
 
   useEffect(() => { load() }, [load])
 
   return (
     <div>
-      <PageHeader title="Matches" subtitle="Compatibility matches between users" />
+      <PageHeader title="Matches" subtitle="Compatibility matches & consultation threads between users" />
 
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="min-w-[220px] flex-1">
-          <Input label="Search" placeholder="Search by user name…" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} />
-        </div>
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Input label="Search" placeholder="Search by user name…" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} />
         <Select label="Status" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1) }}>
           <option value="">All</option>
           <option value="pending">Pending</option>
           <option value="accepted">Accepted</option>
           <option value="rejected">Rejected</option>
+          <option value="active">Active</option>
+          <option value="ended">Ended</option>
         </Select>
+        <Input label="Min score" type="number" min={0} max={100} placeholder="0" value={minScore} onChange={(event) => { setMinScore(event.target.value); setPage(1) }} />
+        <Input label="Max score" type="number" min={0} max={100} placeholder="100" value={maxScore} onChange={(event) => { setMaxScore(event.target.value); setPage(1) }} />
       </div>
 
       {loading ? (
@@ -64,6 +71,7 @@ const Matches = () => {
               <thead className="border-b border-slate-200 bg-slate-50">
                 <tr>
                   <Th>Users</Th>
+                  <Th>Type</Th>
                   <Th>Score</Th>
                   <Th>Label</Th>
                   <Th>Status</Th>
@@ -82,11 +90,16 @@ const Matches = () => {
                       </div>
                     </Td>
                     <Td>
-                      <span className="font-semibold text-slate-900">{Math.round(match.score)}%</span>
+                      <Badge className={match.matchType === 'consultation' ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-700'}>
+                        {titleCase(match.matchType || 'matchmaking')}
+                      </Badge>
+                    </Td>
+                    <Td>
+                      <span className="font-semibold text-slate-900">{Math.round(match.score || 0)}%</span>
                     </Td>
                     <Td>{match.overallLabel || '—'}</Td>
                     <Td>
-                      <Badge className={MATCH_STATUS[match.status]?.className}>{match.status}</Badge>
+                      <Badge className={MATCH_STATUS[match.status]?.className || 'bg-slate-100 text-slate-700'}>{match.status}</Badge>
                     </Td>
                     <Td>{formatDateTime(match.updatedAt)}</Td>
                     <Td className="text-right">
