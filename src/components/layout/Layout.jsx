@@ -15,7 +15,7 @@ const Layout = () => {
     )
   }
 
-  if (!user) return <Navigate to="/login" replace />
+  if (!user || user.role !== 'admin') return <Navigate to="/login" replace />
 
   return (
     <div className="min-h-screen">

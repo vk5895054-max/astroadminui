@@ -10,8 +10,12 @@ export const AuthProvider = ({ children }) => {
   const refreshMe = useCallback(async () => {
     try {
       const response = await api.get('/admin/me')
-      if (response.success) setUser(response.data)
-      else setUser(null)
+      if (response.success && response.data?.role === 'admin') {
+        setUser(response.data)
+      } else {
+        sessionStorage.removeItem('adminToken')
+        setUser(null)
+      }
     } catch (err) {
       if (err?.status === 401 || err?.status === 403) {
         sessionStorage.removeItem('adminToken')
@@ -30,10 +34,12 @@ export const AuthProvider = ({ children }) => {
   }, [refreshMe])
 
   const login = async (email, password) => {
-    const response = await api.post('/admin/login', { email, password })
-    if (response.token) {
-      sessionStorage.setItem('adminToken', response.token)
+    const response = await api.post('/admin/login', { email: email.trim(), password })
+    if (!response?.success || response.user?.role !== 'admin' || !response.token) {
+      sessionStorage.removeItem('adminToken')
+      throw new Error('Admin access required')
     }
+    sessionStorage.setItem('adminToken', response.token)
     setUser(response.user)
     return response
   }

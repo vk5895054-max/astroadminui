@@ -10,14 +10,14 @@ const Login = () => {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  if (user) return <Navigate to="/" replace />
+  if (user && user.role === 'admin') return <Navigate to="/" replace />
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
     setSubmitting(true)
     try {
-      await login(email, password)
+      await login(email.trim(), password)
       navigate('/')
     } catch (err) {
       setError(err.message)
